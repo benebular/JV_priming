@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Speech Source Semantic Priming Study</title>
+<style>
+  body { font-family: sans-serif; background:#f5f5f5; margin:0; padding:20px; }
+  .card { background:white; border-radius:8px; padding:20px; max-width:900px; margin:0 auto; box-shadow:0 2px 6px rgba(0,0,0,0.1); }
+  h1 { font-size:24px; margin-top:0; }
+  .btn { padding:10px 16px; border:none; border-radius:6px; cursor:pointer; margin-right:8px; }
+  .btn-primary { background:#007acc; color:white; }
+  .btn-primary:disabled { background:#a0aec0; color:#e2e8f0; cursor:not-allowed; }
+  .btn-secondary { background:#ccc; color:black; }
+  .hidden { display:none; }
+  .progress { height:8px; background:#eee; border-radius:4px; margin:10px 0; overflow:hidden; }
+  .progress > div { height:100%; background:#007acc; width:0; transition:width .2s ease; }
+  textarea { width:100%; height:100px; margin-top:8px; padding:6px; border-radius:4px; border:1px solid #ccc; font-family:sans-serif; }
+  .question-block { margin:20px 0; padding:12px; background:#f9f9f9; border-radius:6px; border:1px solid #ddd; }
+  .question-block p { margin:0 0 8px 0; font-weight:bold; }
+  input[type="text"] { width:100%; padding:8px; font-size:14px; border:1px solid #ccc; border-radius:6px; }
+  .radio-group { display:flex; gap:18px; flex-wrap:wrap; margin-top:8px; }
+  .radio-group label { display:flex; align-items:center; gap:6px; font-weight:normal; }
+  .scale-row { display:flex; align-items:center; gap:12px; margin-top:8px; }
+  .scale-row input[type="range"] { flex:1; }
+  .scale-value { min-width:44px; font-weight:700; text-align:right; }
+  .choices { display:flex; gap:14px; margin-top:14px; }
+  .choice-panel {
+    flex:1;
+    padding:18px 14px;
+    border-radius:10px;
+    border:2px solid #ddd;
+    background:#fafafa;
+    text-align:center;
+    user-select:none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .choice-panel.active { border-color:#007acc; background:#e8f4fd; }
+  .choice-key {
+    font-size:20px;
+    font-weight:700;
+    color:#475569;
+    letter-spacing:0.08em;
+  }
+  .choice-word {
+    margin-top:10px;
+    font-size:22px;
+    font-weight:700;
+    color:#111827;
+  }
+  .choice-subtext {
+    margin-top:4px;
+    font-size:13px;
+    color:#64748b;
+  }
+  .meta { margin-top:20px; color:#555; font-size:13px; text-align:center; }
+  #trialStatus { font-size:32px; font-weight:600; color:#333; margin-top:24px; }
+  #taskQuestion {
+    text-align:center;
+    font-size:18px;
+    font-weight:500;
+    margin:8px 0 14px;
+    color:#4b5563;
+  }
+  /* Main stimulus display area */
+  #stimulusDisplay {
+    margin:20px auto 10px;
+    max-width:700px;
+    min-height:120px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    border:2px solid #e2e8f0;
+    border-radius:12px;
+    background:#fbfdff;
+    padding:24px;
+    gap:8px;
+  }
+  #fixationCross {
+    font-size:52px;
+    font-weight:300;
+    color:#374151;
+    line-height:1;
+  }
+  #primeArea {
+    font-size:36px;
+    font-weight:600;
+    color:#6b7280;
+    min-height:50px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  #primeLabel {
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    color:#9ca3af;
+    font-weight:600;
+  }
+  #targetArea {
+    font-size:44px;
+    font-weight:700;
+    color:#111827;
+    min-height:60px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  #targetLabel {
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    color:#9ca3af;
+    font-weight:600;
+  }
+  #phaseIndicator {
+    font-size:12px;
+    color:#9ca3af;
+    min-height:20px;
+    font-style:italic;
+  }
+  .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; border:1px solid #ddd; background:#f7f7f7; padding:2px 6px; border-radius:6px; }
+  .image-pair { display:flex; gap:20px; margin:20px 0; justify-content:center; align-items:flex-start; }
+  .image-container { text-align:center; }
+  .image-container img { max-width:200px; max-height:200px; border-radius:8px; border:2px solid #ddd; }
+  .image-label { margin-top:8px; font-weight:bold; color:#333; }
+</style>
+</head>
+<body>
+
+<div class="card" id="screen-splash">
+  <h1>Welcome to the experiment</h1>
+  <p>This study uses only audio prompts. Please wear headphones for the entire experiment and ensure there are no distractions.</p>
+  <button class="btn btn-primary" id="splashBtn">Continue</button>
+</div>
+
+<div class="card hidden" id="screen-audiocheck">
+  <h1>Audio Check</h1>
+  <button class="btn btn-primary" id="playAudioCheckBtn">Play Audio</button>
+  <audio id="audioCheckPlayer"></audio>
+
+  <div class="question-block">
+    <p>Play the audio and type the word you heard:</p>
+    <input type="text" id="audioCheckResponse" style="width:300px; padding:6px;">
+  </div>
+
+  <button class="btn btn-primary" id="audioCheckNextBtn" disabled>Continue</button>
+</div>
+
+<div class="card hidden" id="screen-instructions">
+  <h1>Instructions</h1>
+  <div style="max-width:760px; margin:0 auto; text-align:left; font-size:18px; line-height:1.6; color:#1f2937;">
+    <p>In this task, you will hear two words played one after the other. The words may be generated from the computer or spoken by a human. After the second word, you will decide whether it is a real English word or not.</p>
+    <p>Press <strong>F</strong> for <strong>YES</strong> (real word) or <strong>J</strong> for <strong>NO</strong> (not a word). Respond as quickly and accurately as you can. Keep your eyes on the center of the screen throughout each trial.</p>
+  </div>
+  <br>
+  <button class="btn btn-primary" id="instructionsNextBtn">Continue</button>
+</div>
+
+<div class="card hidden" id="screen-trials">
+  <div class="progress"><div id="progressBar"></div></div>
+  <h1 id="trialTitle">Trial</h1>
+
+  <!-- Main stimulus display: shows fixation / prime / target in sequence -->
+  <div id="stimulusDisplay">
+    <div id="fixationCross" class="hidden">+</div>
+    <div id="primeLabel" class="hidden"></div>
+    <div id="primeArea" class="hidden">🔊</div>
+    <div id="phaseIndicator"></div>
+    <div id="targetLabel" class="hidden"></div>
+    <div id="targetArea" class="hidden"></div>
+  </div>
+
+  <!-- Hidden audio players -->
+  <audio id="primePlayer" preload="auto"></audio>
+  <audio id="targetPlayer" preload="auto"></audio>
+
+  <!-- Response buttons (YES / NO) — shown only at response phase -->
+  <div class="choices hidden" id="responseChoices" style="margin-top:14px;">
+    <div class="choice-panel" id="leftChoice">
+      <div class="choice-key">F</div>
+      <div class="choice-word">YES</div>
+      <div class="choice-subtext">Real word</div>
+    </div>
+    <div class="choice-panel" id="rightChoice">
+      <div class="choice-key">J</div>
+      <div class="choice-word">NO</div>
+      <div class="choice-subtext">Not a word</div>
+    </div>
+  </div>
+</div>
+
+<div class="card hidden" id="screen-finish">
+  <h1>All Done!</h1>
+  <p>Thank you for participating in this study. Please answer a few quick questions before you finish.</p>
+  <div id="languagePrompt">
+
+    <div class="question-block">
+      <p><strong>1. Is English your native (first) language?</strong></p>
+      <div class="radio-group" id="nativeSpeakerGroup">
+        <label><input type="radio" name="nativeSpeaker" value="yes"> Yes</label>
+        <label><input type="radio" name="nativeSpeaker" value="no"> No</label>
+      </div>
+    </div>
+
+    <div class="question-block" id="l1Block" style="display:none;">
+      <p><strong>2. If not, please enter your native language:</strong></p>
+      <input type="text" id="l1Input" placeholder="e.g. Mandarin, Spanish, French…" style="width:320px; padding:8px; font-size:14px; border:1px solid #ccc; border-radius:6px;">
+    </div>
+
+    <div class="question-block">
+      <p><strong>3. At what age did you learn English?</strong></p>
+      <input type="number" id="ageInput" min="0" max="99" placeholder="e.g. 5" style="width:120px; padding:8px; font-size:14px; border:1px solid #ccc; border-radius:6px;">
+    </div>
+
+    <button class="btn btn-primary" id="languageSubmitBtn">Submit &amp; Finish</button>
+  </div>
+
+  <div id="finishMessage" class="hidden">
+    <p>✅ Your responses have been recorded. You may now close this window.</p>
+  </div>
+</div>
+
+<script>
+/* ===========================
+   CONFIG
+=========================== */
+
+/** Google Apps Script endpoint (same as your template) */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwke8pP89NpB5Mh0IzSb-08vdDPDiyf_1dWnkWx3ksQO5a3yWtyTB1g6YS_D-XWc7vn/exec";
+const TARGET_SPREADSHEET_ID = "1KU7HvdX16YQmNuBxzG2o2Weh5ksGgMDITZurQjwMmdI";
+const TARGET_SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1KU7HvdX16YQmNuBxzG2o2Weh5ksGgMDITZurQjwMmdI/edit?usp=sharing";
+
+/** Repo structure:
+ *  - This file is /priming/experiment/experiment.html
+ *  - Prime audio is /priming/data/audio/
+ *  - Trials CSV is /priming/data/trials.csv
+ *  - Attention check audio is /priming/experiment/audio_check/
+ */
+const CONFIG = {
+  audioBase: "../data/audio",          // base folder for all audio
+  audioSuffix: ".wav",
+
+  // Sub-folders under audioBase for each speech source:
+  //   human:  ../data/audio/human/<word>.wav
+  //   tts:    ../data/audio/tts/<word>.wav
+  humanFolder: "human",
+  ttsFolder:   "tts",
+
+  // Use relative path for local testing with Live Server
+  // For GitHub Pages, replace with your repository raw CSV URL
+  trialsUrl: "../data/trials.csv",
+  attnBase: "./audio_check",           // inside /experiment/audio_check/
+  attnFileNames: [
+    'curly.wav', 'alarm.wav', 'python.wav', 'scooter.wav'
+  ],
+  attentionEveryNTrials: 40,
+
+  // ── Trial timing (ms) ──────────────────────────────────────────────
+  fixationDurationMs:   500,   // Step 1: fixation cross
+  // prime duration is driven by audio length (no fixed duration)
+  soa_pauseMs:          500,   // Step 3: silent pause after prime, before target
+  // target duration is driven by audio length (no fixed duration)
+  itiMinMs:             500,   // Step 6: inter-trial interval (min)
+  itiMaxMs:            1000,   // Step 6: inter-trial interval (max)
+
+  // Minimum prime display in ms when audio ends faster than expected
+  primeMinDisplayMs: 695,
+};
+
+/** Trials: Loaded from CSV
+ *  Expected columns in /data/trials.csv:
+ *  - trial_id         (optional)
+ *  - word_target      real English word target
+ *  - nonword_target   nonword target
+ *  - related_prime    semantically related prime
+ *  - unrelated_prime  unrelated prime
+ *  - speech_source    (optional) "human" | "tts" — leave blank for participant-level assignment
+ *  Any extra columns are passed through to the output data.
+ */
+let TRIALS = [];
+
+/* ===========================
+   STATE
+=========================== */
+const State = {
+  participantId: null,
+  sessionId: `session-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+  participantSpeechSource: null,
+  trialIndex: 0,
+  targetOnsetTs: null,
+  awaitingChoice: false,
+  attnQueue: [],
+  attnAnswers: [],
+  // Questionnaire answers — filled in at the end, then attached to every trial row
+  questionnaire: {
+    native_english_speaker: "",
+    l1_language: "",
+    age_of_english_acquisition: "",
+  },
+  rowsLocal: [],   // holds all trial rows until questionnaire is complete
+};
+
+/* ===========================
+   HELPERS
+=========================== */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function nowMs(){ return performance.now(); }
+function randomBoolean(){ return Math.random() > 0.5; }
+function generateParticipantId(){ return String(Math.floor(100000 + Math.random() * 900000)); }
+
+function normalizeLanguage(value){
+  const normalized = String(value ?? "").trim().toLowerCase();
+  if(normalized === "en" || normalized === "english") return "english";
+  if(normalized === "nonword") return "nonword";
+  return normalized;
+}
+
+function normalizeResponseLabel(value){
+  const normalized = String(value ?? "").trim().toLowerCase();
+  if(normalized === "word") return "word";
+  if(normalized === "nonword") return "nonword";
+  if(normalized === "yes") return "yes";
+  if(normalized === "no") return "no";
+  return normalized;
+}
+
+function randomChoice(values){
+  return values[Math.floor(Math.random() * values.length)];
+}
+
+function sendToGoogleSheet(obj){
+  const payload = {
+    ...obj,
+    spreadsheet_id: TARGET_SPREADSHEET_ID,
+    spreadsheet_url: TARGET_SPREADSHEET_URL,
+    source_experiment: "experiment1",
+  };
+
+  const params = new URLSearchParams();
+  for(const [k, v] of Object.entries(payload)){
+    params.append(k, String(v ?? ""));
+  }
+
+  fetch(SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+    body: params.toString(),
+    keepalive: true,
+  }).catch(err => {
+    console.error("Sheet POST error:", err);
+    if(navigator.sendBeacon){
+      const blob = new Blob([params.toString()], { type: "application/x-www-form-urlencoded;charset=UTF-8" });
+      navigator.sendBeacon(SCRIPT_URL, blob);
+    }
+  });
+}
+
+function show(id){ document.getElementById(id).classList.remove("hidden"); }
+function hide(id){ document.getElementById(id).classList.add("hidden"); }
+
+function currentTrial(){ return TRIALS[State.trialIndex]; }
+
+/** Resolve the URL for the prime audio file.
+ *  speech_source on the trial (or participantSpeechSource) selects the sub-folder.
+ *  Expected folder layout:
+ *    ../data/audio/human/<word>.wav   (human recordings)
+ *    ../data/audio/tts/<word>.wav     (TTS recordings)
+ */
+function resolvePrimeAudioUrl(trial){
+  const source = trial.speech_source || State.participantSpeechSource || "human";
+  const folder = (source === "tts") ? CONFIG.ttsFolder : CONFIG.humanFolder;
+  const filename = trial.prime_audio_file || `${trial.prime_text}${CONFIG.audioSuffix}`;
+  return `${CONFIG.audioBase}/${folder}/${encodeURIComponent(filename)}`;
+}
+
+/** Resolve the URL for the target audio file. */
+function resolveTargetAudioUrl(trial){
+  const source = trial.speech_source || State.participantSpeechSource || "human";
+  const folder = (source === "tts") ? CONFIG.ttsFolder : CONFIG.humanFolder;
+  const filename = trial.target_audio_file || `${trial.target_word}${CONFIG.audioSuffix}`;
+  return `${CONFIG.audioBase}/${folder}/${encodeURIComponent(filename)}`;
+}
+
+function sleep(ms){
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function waitForAudioEnd(audioEl){
+  return new Promise((resolve, reject) => {
+    const onEnded = () => { cleanup(); resolve(); };
+    const onError = () => { cleanup(); reject(new Error("Audio playback failed")); };
+    const cleanup = () => {
+      audioEl.removeEventListener("ended", onEnded);
+      audioEl.removeEventListener("error", onError);
+    };
+    audioEl.addEventListener("ended", onEnded);
+    audioEl.addEventListener("error", onError);
+  });
+}
+
+/* ===========================
+   CSV PARSING & TRIAL SETUP
+=========================== */
+function parseCSV(text){
+  const lines = text.trim().split('\n');
+  if(lines.length < 2) return [];
+  
+  // Parse header row
+  const headerLine = lines[0];
+  const headers = headerLine.split(',').map(h => h.trim());
+  
+  function findColumn(candidates){
+    for(const name of candidates){
+      const idx = headers.findIndex(h => h.toLowerCase() === name.toLowerCase());
+      if(idx !== -1) return idx;
+    }
+    return -1;
+  }
+
+  const trialIdIdx           = findColumn(["trial_id", "trial", "Trial"]);
+  const speechSourceIdx      = findColumn(["speech_source", "SpeechSource", "Speech Source"]);
+  const primeAudioFileIdx    = findColumn(["prime_audio_file", "PrimeAudioFile"]);
+  const targetAudioFileIdx   = findColumn(["target_audio_file", "TargetAudioFile"]);
+
+  // Your CSV column names (and fallback aliases)
+  const wordTargetIdx        = findColumn(["word_target", "english_target"]);
+  const nonwordTargetIdx     = findColumn(["nonword_target"]);
+  const relatedPrimeIdx      = findColumn(["related_prime", "related_prime_english"]);
+  const unrelatedPrimeIdx    = findColumn(["unrelated_prime", "unrelated_prime_english"]);
+
+  const hasRequiredColumns = wordTargetIdx !== -1 && nonwordTargetIdx !== -1
+    && relatedPrimeIdx !== -1 && unrelatedPrimeIdx !== -1;
+
+  if(!hasRequiredColumns){
+    console.error("CSV missing required columns. Expected: word_target, nonword_target, related_prime, unrelated_prime");
+    return [];
+  }
+  
+  // Parse data rows
+  // Each CSV row expands into 4 trials:
+  //   word_target   + related_prime   → critical  (correct = yes)
+  //   word_target   + unrelated_prime → baseline  (correct = yes)
+  //   nonword_target + related_prime  → filler    (correct = no)
+  //   nonword_target + unrelated_prime→ filler    (correct = no)
+  const trials = [];
+  for(let i = 1; i < lines.length; i++){
+    const line = lines[i].trim();
+    if(!line) continue;
+
+    const cells = line.split(',').map(c => c.trim());
+
+    const trialBaseId    = trialIdIdx !== -1 ? (cells[trialIdIdx] || i) : i;
+    const wordTarget     = cells[wordTargetIdx]    || "";
+    const nonwordTarget  = cells[nonwordTargetIdx] || "";
+    const relatedPrime   = cells[relatedPrimeIdx]  || "";
+    const unrelatedPrime = cells[unrelatedPrimeIdx]|| "";
+    const speechSource   = speechSourceIdx !== -1 ? (cells[speechSourceIdx] || "").toLowerCase() : "";
+
+    if(!wordTarget && !nonwordTarget) continue;
+    if(!relatedPrime && !unrelatedPrime) continue;
+
+    // Carry through any extra columns (e.g. item set, frequency, etc.)
+    const skipIdx = [trialIdIdx, wordTargetIdx, nonwordTargetIdx, relatedPrimeIdx, unrelatedPrimeIdx, speechSourceIdx, primeAudioFileIdx, targetAudioFileIdx];
+    const customData = {};
+    for(let j = 0; j < headers.length; j++){
+      if(!skipIdx.includes(j)) customData[headers[j]] = cells[j] || '';
+    }
+
+    const targetSpecs = [
+      { target_word: wordTarget,    correct_response: "yes", trial_type: "word"    },
+      { target_word: nonwordTarget, correct_response: "no",  trial_type: "nonword" },
+    ];
+    const primeSpecs = [
+      { prime_text: relatedPrime,   prime_key: "related"   },
+      { prime_text: unrelatedPrime, prime_key: "unrelated" },
+    ];
+
+    for(const tSpec of targetSpecs){
+      if(!tSpec.target_word) continue;
+      for(const pSpec of primeSpecs){
+        if(!pSpec.prime_text) continue;
+
+        // trial_type: critical = related+word, baseline = unrelated+word, filler = nonword trials
+        let trialType = "filler";
+        if(tSpec.trial_type === "word" && pSpec.prime_key === "related")   trialType = "critical";
+        if(tSpec.trial_type === "word" && pSpec.prime_key === "unrelated") trialType = "baseline";
+
+        trials.push({
+          trial_id:          `${trialBaseId}_${tSpec.trial_type}_${pSpec.prime_key}`,
+          source_row_id:     trialBaseId,
+          prime_text:        pSpec.prime_text,
+          prime_audio_file:  `${pSpec.prime_text}${CONFIG.audioSuffix}`,
+          target_word:       tSpec.target_word,
+          target_audio_file: `${tSpec.target_word}${CONFIG.audioSuffix}`,
+          trial_type:        trialType,        // critical | baseline | filler
+          correct_response:  tSpec.correct_response,  // yes | no
+          prime_key:         pSpec.prime_key,
+          speech_source:     speechSource,     // "" = use participant-level assignment
+          ...customData,
+        });
+      }
+    }
+  }
+
+  return trials;
+}
+
+async function loadTrialsFromCSV(){
+  try {
+    const response = await fetch(CONFIG.trialsUrl);
+    if(!response.ok) throw new Error(`Failed to load CSV: ${response.statusText}`);
+    
+    const csvText = await response.text();
+    TRIALS = parseCSV(csvText);
+    
+    if(TRIALS.length === 0){
+      alert("No valid trials found in CSV file. Check the file format and column names.");
+      return false;
+    }
+    
+    console.log(`Loaded ${TRIALS.length} trials from CSV`);
+    return true;
+  } catch (err) {
+    console.error('CSV load error:', err);
+    alert("Failed to load trials from CSV file. Check the browser console for details.");
+    return false;
+  }
+}
+
+/* ===========================
+  SPLASH
+=========================== */
+const splashBtn = document.getElementById('splashBtn');
+
+splashBtn.onclick = () => {
+  State.participantId = generateParticipantId();
+
+  // Speech source is now within-subjects — both human and TTS versions
+  // of every trial are presented, in randomized order (see startTrials).
+
+  splashBtn.disabled = true;
+  splashBtn.textContent = "Loading trials...";
+
+  loadTrialsFromCSV().then(success => {
+    if(success){
+      hide("screen-splash");
+      prepareAttentionQueue();
+      showAudioAttentionCheck(() => showInstructions());
+    }
+    splashBtn.disabled = false;
+    splashBtn.textContent = "Continue";
+  });
+};
+
+/* ===========================
+   ATTENTION CHECKS
+=========================== */
+function prepareAttentionQueue(){
+  const urls = CONFIG.attnFileNames.map(filename => `${CONFIG.attnBase}/${filename}`);
+  State.attnQueue = shuffle(urls);
+}
+function nextAttentionAudio(){
+  if(State.attnQueue.length===0) prepareAttentionQueue();
+  return State.attnQueue.shift();
+}
+
+function showAudioAttentionCheck(onContinue){
+  const card = document.getElementById('screen-audiocheck');
+  const playBtn = document.getElementById('playAudioCheckBtn');
+  const audio   = document.getElementById('audioCheckPlayer');
+  const input   = document.getElementById('audioCheckResponse');
+  const nextBtn = document.getElementById('audioCheckNextBtn');
+
+  input.value = "";
+  nextBtn.disabled = true;
+
+  playBtn.disabled = false;
+  playBtn.textContent = "Play Audio";
+
+  audio.src = nextAttentionAudio();
+  audio.currentTime = 0;
+
+  playBtn.onclick = async () => {
+    try {
+      playBtn.disabled = true;
+      playBtn.textContent = "Playing...";
+      await audio.play();
+    } catch {
+      alert("Please check your browser audio permissions.");
+      playBtn.disabled = false;
+      playBtn.textContent = "Play Audio";
+    }
+  };
+
+  audio.onended = () => {
+    playBtn.textContent = "Audio finished";
+    playBtn.disabled = true;
+  };
+
+  input.oninput = () => { nextBtn.disabled = !input.value.trim(); };
+
+  nextBtn.onclick = () => {
+    const ans = input.value.trim();
+    if(!ans){ alert("Please type your answer before continuing."); return; }
+    State.attnAnswers.push(ans);
+
+    // optionally send attention check row immediately
+    sendToGoogleSheet({
+      participant_id:     State.participantId,
+      block:              "AttentionCheck",
+      attention_index:    State.attnAnswers.length,
+      attention_audio:    audio.src,
+      attention_response: ans,
+      timestamp_iso:      new Date().toISOString(),
+    });
+
+    card.classList.add('hidden');
+    onContinue && onContinue();
+  };
+
+  card.classList.remove('hidden');
+}
+
+/* ===========================
+   INSTRUCTIONS SCREEN
+=========================== */
+function showInstructions(){
+  const instructionsNextBtn = document.getElementById('instructionsNextBtn');
+  
+  instructionsNextBtn.onclick = () => {
+    hide("screen-instructions");
+    startTrials();
+  };
+  
+  show("screen-instructions");
+}
+
+/* ===========================
+  TRIALS: SEMANTIC PRIMING
+  Step 1: Fixation 500ms
+  Step 2: Prime audio
+  Step 3: SOA pause ~200ms
+  Step 4: Target audio
+  Step 5: Response (F=YES / J=NO)
+  Step 6: ITI 500–1000ms
+=========================== */
+const screenTrials    = document.getElementById("screen-trials");
+const progressBar     = document.getElementById("progressBar");
+const trialTitle      = document.getElementById("trialTitle");
+const primePlayer     = document.getElementById("primePlayer");
+const targetPlayer    = document.getElementById("targetPlayer");
+const responseChoices = document.getElementById("responseChoices");
+
+// Stimulus sub-elements
+const fixationCross = document.getElementById("fixationCross");
+const primeLabel    = document.getElementById("primeLabel");
+const primeArea     = document.getElementById("primeArea");
+const phaseIndicator= document.getElementById("phaseIndicator");
+const targetLabel   = document.getElementById("targetLabel");
+const targetArea    = document.getElementById("targetArea");
+
+let trialRenderToken = 0;
+
+/* ── Helpers ── */
+function setChoiceVisible(visible){
+  if(visible) responseChoices.classList.remove("hidden");
+  else        responseChoices.classList.add("hidden");
+}
+
+function clearStimulus(){
+  fixationCross.classList.add("hidden");
+  primeLabel.classList.add("hidden");
+  primeArea.classList.add("hidden");
+  targetLabel.classList.add("hidden");
+  targetArea.classList.add("hidden");
+  phaseIndicator.textContent = "";
+}
+
+function updateProgress(){
+  const total = TRIALS.length;
+  const done  = State.trialIndex;
+  progressBar.style.width = `${Math.round((done / total) * 100)}%`;
+  trialTitle.textContent  = `Trial ${Math.min(done + 1, total)} of ${total}`;
+}
+
+function randomITI(){
+  return CONFIG.itiMinMs + Math.floor(Math.random() * (CONFIG.itiMaxMs - CONFIG.itiMinMs + 1));
+}
+
+function startTrials(){
+  // Within-subjects speech source manipulation:
+  // Duplicate every trial — one human version, one TTS version —
+  // then shuffle the combined list to randomize order.
+  const bothSources = [];
+  for(const trial of TRIALS){
+    bothSources.push({ ...trial, speech_source: "human" });
+    bothSources.push({ ...trial, speech_source: "tts"   });
+  }
+  shuffle(bothSources);
+  TRIALS = bothSources;
+
+  show("screen-trials");
+  State.trialIndex = 0;
+  loadTrial();
+}
+
+function loadTrial(){
+  const t = currentTrial();
+  if(!t){ finishStudy(); return; }
+
+  const thisToken = ++trialRenderToken;
+  updateProgress();
+  State.targetOnsetTs  = null;
+  State.awaitingChoice = false;
+
+  setChoiceVisible(false);
+  clearStimulus();
+
+  // Preload audio for this trial
+  primePlayer.src  = resolvePrimeAudioUrl(t);
+  primePlayer.load();
+  targetPlayer.src = resolveTargetAudioUrl(t);
+  targetPlayer.load();
+
+  runTrialSequence(t, thisToken);
+}
+
+async function runTrialSequence(trial, token){
+  /* ── STEP 1: Fixation cross (500 ms) ── */
+  clearStimulus();
+  fixationCross.classList.remove("hidden");
+  phaseIndicator.textContent = "";
+  await sleep(CONFIG.fixationDurationMs);
+  if(token !== trialRenderToken) return;
+
+  /* ── STEP 2: Prime audio ── */
+  clearStimulus();
+  primeArea.classList.remove("hidden");
+  primeLabel.classList.remove("hidden");
+  const speechSrc = (trial.speech_source || State.participantSpeechSource || "human");
+  primeArea.textContent = "🔊";
+
+  try {
+    primePlayer.currentTime = 0;
+    await primePlayer.play();
+    await waitForAudioEnd(primePlayer);
+  } catch(e){
+    console.error("Prime audio error:", e);
+    // Gracefully continue even if audio fails
+  }
+  if(token !== trialRenderToken) return;
+
+  /* ── STEP 3: SOA pause (~200 ms) ── */
+  clearStimulus();
+  phaseIndicator.textContent = "";
+  await sleep(CONFIG.soa_pauseMs);
+  if(token !== trialRenderToken) return;
+
+  /* ── STEP 4: Target — show as text only, no audio ── */
+  clearStimulus();
+  targetArea.classList.remove("hidden");
+  targetLabel.classList.remove("hidden");
+  targetArea.textContent = trial.target_word;
+  phaseIndicator.textContent = "Is this a real word?";
+
+  // RT clock starts when target word appears on screen
+  State.targetOnsetTs = nowMs();
+
+  /* ── STEP 5: Response phase ── */
+  State.awaitingChoice = true;
+  setChoiceVisible(true);
+}
+
+function recordChoice(choiceSide){
+  if(!State.awaitingChoice) return;
+
+  const t = currentTrial();
+  const clickTs = nowMs();
+  const rt_ms   = Math.round(clickTs - (State.targetOnsetTs ?? clickTs));
+
+  // Left = F = YES (real word) ; Right = J = NO (nonword)
+  const response   = (choiceSide === "left") ? "yes" : "no";
+  const is_correct = response === (t.correct_response || "");
+
+  const speechSrc  = t.speech_source || State.participantSpeechSource || "human";
+
+  const row = {
+    participant_id:       State.participantId,
+    session_id:           State.sessionId,
+    trial_index:          State.trialIndex + 1,
+    trial_id:             t.trial_id ?? "",
+    source_row_id:        t.source_row_id ?? "",
+    trial_type:           t.trial_type ?? "",
+    speech_source:        speechSrc,
+    prime_text:           t.prime_text ?? "",
+    target_word:          t.target_word ?? "",
+    correct_response:     t.correct_response ?? "",
+    participant_response: response,
+    is_correct:           is_correct ? "yes" : "no",
+    reaction_time_ms:     rt_ms,
+    prime_key:            t.prime_key ?? "",
+    native_english_speaker:     "",
+    l1_language:                "",
+    age_of_english_acquisition: "",
+    timestamp_iso:        new Date().toISOString(),
+  };
+
+  // Send immediately after each trial so no data is lost if browser closes early
+  State.rowsLocal.push(row);
+  sendToGoogleSheet(row);
+
+  // Lock input
+  State.awaitingChoice = false;
+  setChoiceVisible(false);
+  clearStimulus();
+
+  // Highlight pressed panel briefly
+  const panel = (choiceSide === "left")
+    ? document.getElementById("leftChoice")
+    : document.getElementById("rightChoice");
+  panel.classList.add("active");
+  setTimeout(() => panel.classList.remove("active"), 300);
+
+  // Attention check every N trials (optional)
+  const nextIndex   = State.trialIndex + 1;
+  const needsCheck  = (CONFIG.attentionEveryNTrials > 0)
+    && (nextIndex % CONFIG.attentionEveryNTrials === 0)
+    && (nextIndex < TRIALS.length);
+
+  State.trialIndex += 1;
+
+  const iti = randomITI();
+  if(needsCheck){
+    setTimeout(() => {
+      hide("screen-trials");
+      showAudioAttentionCheck(() => {
+        show("screen-trials");
+        loadTrial();
+      });
+    }, iti);
+  } else {
+    setTimeout(loadTrial, iti);
+  }
+}
+
+// Keyboard shortcuts: F = YES (left), J = NO (right)
+document.addEventListener("keydown", (e) => {
+  if(screenTrials.classList.contains("hidden")) return;
+  if(!State.awaitingChoice) return;
+  const k = e.key.toLowerCase();
+  if(k === "f") recordChoice("left");
+  if(k === "j") recordChoice("right");
+});
+
+/* ===========================
+   FINAL SUBMISSION
+=========================== */
+function finishStudy(){
+  hide("screen-trials");
+  show("screen-finish");
+
+  // Show/hide Q2 based on Q1 answer
+  document.querySelectorAll('input[name="nativeSpeaker"]').forEach(radio => {
+    radio.addEventListener("change", () => {
+      document.getElementById("l1Block").style.display = radio.value === "no" ? "block" : "none";
+    });
+  });
+
+  document.getElementById("languageSubmitBtn").onclick = () => {
+    const nativeChoice = document.querySelector('input[name="nativeSpeaker"]:checked');
+    const l1Value      = document.getElementById("l1Input").value.trim();
+    const ageValue     = document.getElementById("ageInput").value.trim();
+
+    if(!nativeChoice){
+      alert("Please answer question 1.");
+      return;
+    }
+    if(nativeChoice.value === "no" && !l1Value){
+      alert("Please enter your native language for question 2.");
+      return;
+    }
+    if(!ageValue){
+      alert("Please enter your age of English acquisition for question 3.");
+      return;
+    }
+
+    // Send one summary row with questionnaire answers
+    // Use participant_id to join with trial rows in your analysis
+    sendToGoogleSheet({
+      participant_id:             State.participantId,
+      session_id:                 State.sessionId,
+      trial_index:                "QUESTIONNAIRE",
+      trial_id:                   "",
+      source_row_id:              "",
+      trial_type:                 "",
+      speech_source:              "",
+      prime_text:                 "",
+      target_word:                "",
+      correct_response:           "",
+      participant_response:       "",
+      is_correct:                 "",
+      reaction_time_ms:           "",
+      prime_key:                  "",
+      native_english_speaker:     nativeChoice.value,
+      l1_language:                nativeChoice.value === "no" ? l1Value : "English",
+      age_of_english_acquisition: ageValue,
+      timestamp_iso:              new Date().toISOString(),
+    });
+
+    document.getElementById("languagePrompt").classList.add("hidden");
+    document.getElementById("finishMessage").classList.remove("hidden");
+  };
+}
+</script>
+
+</body>
+</html>
